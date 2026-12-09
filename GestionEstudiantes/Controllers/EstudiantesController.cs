@@ -1,8 +1,10 @@
 
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using GestionEstudiantes.Models;
 
+[Authorize]
 public class EstudiantesController : Controller
 {
     private readonly AppDbContext _context;
@@ -13,7 +15,7 @@ public class EstudiantesController : Controller
     }
 
     // GET: ESTUDIANTES
-    public async Task<IActionResult> Index()    
+    public async Task<IActionResult> Index()
     {
         return View(await _context.Estudiantes.ToListAsync());
     }
@@ -22,16 +24,13 @@ public class EstudiantesController : Controller
     public async Task<IActionResult> Details(int? id)
     {
         if (id == null)
-        {
             return NotFound();
-        }
 
         var estudiante = await _context.Estudiantes
             .FirstOrDefaultAsync(m => m.Id == id);
+
         if (estudiante == null)
-        {
             return NotFound();
-        }
 
         return View(estudiante);
     }
@@ -43,11 +42,11 @@ public class EstudiantesController : Controller
     }
 
     // POST: ESTUDIANTES/Create
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("Id,Nombre,Apellido,Matricula,Correo,Carrera")] Estudiante estudiante)
+    public async Task<IActionResult> Create(
+        [Bind("Id,Nombre,Apellido,Matricula,Correo,Carrera")]
+        Estudiante estudiante)
     {
         if (ModelState.IsValid)
         {
@@ -55,6 +54,7 @@ public class EstudiantesController : Controller
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
+
         return View(estudiante);
     }
 
@@ -62,29 +62,26 @@ public class EstudiantesController : Controller
     public async Task<IActionResult> Edit(int? id)
     {
         if (id == null)
-        {
             return NotFound();
-        }
 
         var estudiante = await _context.Estudiantes.FindAsync(id);
+
         if (estudiante == null)
-        {
             return NotFound();
-        }
+
         return View(estudiante);
     }
 
     // POST: ESTUDIANTES/Edit/5
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? id, [Bind("Id,Nombre,Apellido,Matricula,Correo,Carrera")] Estudiante estudiante)
+    public async Task<IActionResult> Edit(
+        int? id,
+        [Bind("Id,Nombre,Apellido,Matricula,Correo,Carrera")]
+        Estudiante estudiante)
     {
         if (id != estudiante.Id)
-        {
             return NotFound();
-        }
 
         if (ModelState.IsValid)
         {
@@ -96,16 +93,14 @@ public class EstudiantesController : Controller
             catch (DbUpdateConcurrencyException)
             {
                 if (!EstudianteExists(estudiante.Id))
-                {
                     return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
+
+                throw;
             }
+
             return RedirectToAction(nameof(Index));
         }
+
         return View(estudiante);
     }
 
@@ -113,16 +108,13 @@ public class EstudiantesController : Controller
     public async Task<IActionResult> Delete(int? id)
     {
         if (id == null)
-        {
             return NotFound();
-        }
 
         var estudiante = await _context.Estudiantes
             .FirstOrDefaultAsync(m => m.Id == id);
+
         if (estudiante == null)
-        {
             return NotFound();
-        }
 
         return View(estudiante);
     }
@@ -133,12 +125,14 @@ public class EstudiantesController : Controller
     public async Task<IActionResult> DeleteConfirmed(int? id)
     {
         var estudiante = await _context.Estudiantes.FindAsync(id);
+
         if (estudiante != null)
         {
             _context.Estudiantes.Remove(estudiante);
         }
 
         await _context.SaveChangesAsync();
+
         return RedirectToAction(nameof(Index));
     }
 
